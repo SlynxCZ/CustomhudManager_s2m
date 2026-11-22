@@ -32,7 +32,7 @@ ICustomhudManager* g_pCustomhudManager = nullptr;
 void MyPlugin::OnAllSource2ModPluginsLoaded()
 {
     int ret;
-    GET_SOURCE2MOD_IFACE(g_pCustomhudManager, ICustomhudManager, CUSTOMHUD_MANAGER_INTERFACE_VERSION, ret);
+    GET_SOURCE2MOD_IFACE(g_pCustomhudManager, ICustomhudManager, CUSTOMHUD_MANAGER_INTERFACE_VERSION, ret, nullptr);
 }
 
 if (g_pCustomhudManager)
