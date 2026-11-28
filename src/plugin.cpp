@@ -41,7 +41,7 @@
 
 
 HudPlugin g_Plugin;
-SOURCE2MOD_EXPOSE(PLUGIN_NAME, g_Plugin);
+SOURCE2MOD_EXPOSE(g_Plugin);
 
 bool HudPlugin::Load(ISource2ModAPI* api, char* error, size_t maxlen, bool late)
 {
