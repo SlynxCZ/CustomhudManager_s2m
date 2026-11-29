@@ -43,14 +43,14 @@
 HudPlugin g_Plugin;
 SOURCE2MOD_EXPOSE(g_Plugin);
 
-bool HudPlugin::Load(ISource2ModAPI* api, char* pszError, size_t nMaxlen, bool bLate)
+bool HudPlugin::Load(ISource2ModAPI* api, char* pszError, size_t uMaxlen, bool bLate)
 {
     SOURCE2MOD_SAVEVARS();
 
     if (!g_pSource2ModCustomHud || !g_pSource2ModMenus || !g_pSource2ModEntities || !g_pSource2ModHooks)
     {
-        if (pszError && nMaxlen)
-            g_pSource2ModAPI->Format(pszError, nMaxlen, "the core is missing an interface this plugin needs (custom HUD, menus, entities, hooks): update Source2Mod");
+        if (pszError && uMaxlen)
+            g_pSource2ModAPI->Format(pszError, uMaxlen, "the core is missing an interface this plugin needs (custom HUD, menus, entities, hooks): update Source2Mod");
         return false;
     }
 
@@ -68,7 +68,7 @@ bool HudPlugin::Load(ISource2ModAPI* api, char* pszError, size_t nMaxlen, bool b
     return true;
 }
 
-bool HudPlugin::Unload(char* pszError, size_t nMaxlen)
+bool HudPlugin::Unload(char* pszError, size_t uMaxlen)
 {
     // The instances' code is in this library: nothing of them may stay open.
     hudmenu::CloseAll();

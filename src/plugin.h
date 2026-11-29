@@ -69,8 +69,8 @@ class HudPlugin final : public ISource2ModPlugin,
                         public ISource2ModListener
 {
 public:
-    bool Load(ISource2ModAPI* api, char* pszError, size_t nMaxlen, bool bLate) override;
-    bool Unload(char* pszError, size_t nMaxlen) override;
+    bool Load(ISource2ModAPI* api, char* pszError, size_t uMaxlen, bool bLate) override;
+    bool Unload(char* pszError, size_t uMaxlen) override;
 
     // ISource2ModListener
     void* OnSource2ModQuery(const char* pszIface, int* pRet) override;

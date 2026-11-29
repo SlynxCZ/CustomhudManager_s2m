@@ -86,16 +86,16 @@ namespace hudmenu
             return last;
         }
 
-        void HashIn(size_t& nSeed, size_t nValue)
+        void HashIn(size_t& uSeed, size_t uValue)
         {
-            nSeed ^= nValue + 0x9e3779b97f4a7c15ULL + (nSeed << 6) + (nSeed >> 2);
+            uSeed ^= uValue + 0x9e3779b97f4a7c15ULL + (uSeed << 6) + (uSeed >> 2);
         }
     }
 
-    bool IsOpen(int nSlot, uint64_t nSerial)
+    bool IsOpen(int iSlot, uint64_t uSerial)
     {
-        auto it = s_serialBySlot.find(nSlot);
-        return it != s_serialBySlot.end() && it->second == nSerial;
+        auto it = s_serialBySlot.find(iSlot);
+        return it != s_serialBySlot.end() && it->second == uSerial;
     }
 
     HudMenuInstance::HudMenuInstance(CCSPlayerController* pPlayer, HudMenu* pMenu)
@@ -377,7 +377,7 @@ namespace hudmenu
             Draw(page);
     }
 
-    void HudMenuInstance::OnKeyPress(CCSPlayerController* p, int nKey)
+    void HudMenuInstance::OnKeyPress(CCSPlayerController* p, int iKey)
     {
         if (p != player_) return;
         if (!menu_) return;
@@ -392,7 +392,7 @@ namespace hudmenu
         Level& level = path_.back();
 
         // 7 = Back, 8 = Next, 9 = Close, as the center HTML menu.
-        if (nKey == 7 && page.back)
+        if (iKey == 7 && page.back)
         {
             if (level.page > 0)
                 level.page--;
@@ -401,24 +401,24 @@ namespace hudmenu
             Display();
             return;
         }
-        if (nKey == 8 && page.next)
+        if (iKey == 8 && page.next)
         {
             level.page++;
             Display();
             return;
         }
-        if (nKey == 9 && page.close)
+        if (iKey == 9 && page.close)
         {
             End(MenuEndReason::Exit);
             return;
         }
-        if (nKey < 1 || nKey > kRows) return;
+        if (iKey < 1 || iKey > kRows) return;
 
         // The key-th numbered row of the page: only what Build() showed.
         const Row* row = nullptr;
         for (const Row& r : page.rows)
         {
-            if (r.key == nKey)
+            if (r.key == iKey)
             {
                 row = &r;
                 break;

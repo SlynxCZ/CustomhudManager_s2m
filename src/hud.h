@@ -85,11 +85,11 @@ namespace hud
         void HideAnnounce(CPlayerSlot slot) override;
         void ShowCountdown(CPlayerSlot slot, const char* pszText, float flSeconds, HudColor eColor) override;
         void HideCountdown(CPlayerSlot slot) override;
-        void ShowStatus(CPlayerSlot slot, int nChip, const char* pszLabel, const char* pszValue, HudColor eColor) override;
-        void HideStatus(CPlayerSlot slot, int nChip) override;
+        void ShowStatus(CPlayerSlot slot, int iChip, const char* pszLabel, const char* pszValue, HudColor eColor) override;
+        void HideStatus(CPlayerSlot slot, int iChip) override;
         void ShowProgress(CPlayerSlot slot, const char* pszLabel, const char* pszValue, float flProgress, HudColor eColor) override;
         void HideProgress(CPlayerSlot slot) override;
-        void ShowHit(CPlayerSlot slot, int nDamage, bool bHeadshot, bool bKill) override;
+        void ShowHit(CPlayerSlot slot, int iDamage, bool bHeadshot, bool bKill) override;
         void AddFeed(CPlayerSlot slot, HudToastStyle eStyle, const char* pszTime, const char* pszText, float flSeconds) override;
         void ClearFeed(CPlayerSlot slot) override;
         void ShowOverlay(CPlayerSlot slot, HudOverlay eOverlay, const char* pszText, float flSeconds) override;
@@ -242,7 +242,7 @@ namespace hud
         /// Swaps one class of a family (c-*, s-*, t-*, o-*, w*) on a panel:
         /// the old one off, the new one on. `current` remembers which is on.
         void SetVariant(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel,
-                        const char* const* ppszClasses, int nCount, int& nCurrent, int nWanted);
+                        const char* const* ppszClasses, int iCount, int& iCurrent, int iWanted);
 
         /// Flips the a/b pair that restarts an entrance animation.
         void Restart(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel,

@@ -62,7 +62,7 @@ namespace hudmenu
         ~HudMenuInstance() override;
 
         void Display() override;
-        void OnKeyPress(CCSPlayerController* pPlayer, int nKey) override;
+        void OnKeyPress(CCSPlayerController* pPlayer, int iKey) override;
         void Close() override;
         void Reset() override;
 
@@ -166,7 +166,7 @@ namespace hudmenu
 
     /// Whether the menu opened under this serial is still the one the player
     /// has open -- after an option handler ran, which may have closed it.
-    bool IsOpen(int nSlot, uint64_t nSerial);
+    bool IsOpen(int iSlot, uint64_t uSerial);
 
     /// Closes every HUD menu that is open: the plugin is unloading and the
     /// instances' code goes with it.

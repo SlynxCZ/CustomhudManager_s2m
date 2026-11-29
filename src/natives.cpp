@@ -13,10 +13,10 @@ using namespace SourcePawn;
 
 namespace
 {
-    const char* Str(IPluginContext* pCtx, cell_t nAddr)
+    const char* Str(IPluginContext* pCtx, cell_t iAddr)
     {
         char* s = nullptr;
-        return pCtx->LocalToString(nAddr, &s) == SP_ERROR_NONE && s ? s : "";
+        return pCtx->LocalToString(iAddr, &s) == SP_ERROR_NONE && s ? s : "";
     }
 
     ICustomhudManager* Hud()
@@ -375,9 +375,9 @@ namespace
         return type;
     }
 
-    ScriptHudMenu* MenuOf(IPluginContext* pCtx, cell_t nHandle)
+    ScriptHudMenu* MenuOf(IPluginContext* pCtx, cell_t iHandle)
     {
-        return static_cast<ScriptHudMenu*>(g_pSource2ModNatives->ReadHandle(pCtx, nHandle, MenuType()));
+        return static_cast<ScriptHudMenu*>(g_pSource2ModNatives->ReadHandle(pCtx, iHandle, MenuType()));
     }
 
     cell_t N_MenuNew(IPluginContext* pCtx, const cell_t* pParams)
