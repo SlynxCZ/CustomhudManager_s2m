@@ -58,11 +58,11 @@ namespace hudmenu
     public:
         static constexpr int kRows = 6;
 
-        HudMenuInstance(CCSPlayerController* player, HudMenu* menu);
+        HudMenuInstance(CCSPlayerController* pPlayer, HudMenu* pMenu);
         ~HudMenuInstance() override;
 
         void Display() override;
-        void OnKeyPress(CCSPlayerController* player, int key) override;
+        void OnKeyPress(CCSPlayerController* pPlayer, int nKey) override;
         void Close() override;
         void Reset() override;
 
@@ -82,11 +82,11 @@ namespace hudmenu
 
         /// Calls the root menu's OnMenuEnd, with the reason this instance
         /// ended for (Selected, Exit, Timeout) when it closed itself.
-        void OnEnd(MenuEndReason reason) override;
+        void OnEnd(MenuEndReason eReason) override;
 
         /// A click on the menu layout for this player: the button id becomes
         /// the key the row or navigation button stands for.
-        void OnClick(const char* buttonId);
+        void OnClick(const char* pszButtonId);
 
     protected:
         int NumPerPage() const override { return kRows; }
@@ -129,7 +129,7 @@ namespace hudmenu
         void Draw(const Page& page);
 
         /// Closes the menu, reporting @p reason to OnMenuEnd.
-        void End(MenuEndReason reason);
+        void End(MenuEndReason eReason);
 
         /// Whether the layout takes the mouse right now: the menu's own
         /// setting, or the player being dead with CaptureWhenDead.
@@ -159,14 +159,14 @@ namespace hudmenu
     };
 
     /// Opens `menu` for the player through the core's menu system.
-    void Open(ISource2ModPlugin* owner, CCSPlayerController* player, HudMenu* menu);
+    void Open(ISource2ModPlugin* pOwner, CCSPlayerController* pPlayer, HudMenu* pMenu);
 
     /// The click callback of the menu layout: routes to the player's instance.
-    void OnLayoutClick(CCSPlayerController* player, const char* buttonId);
+    void OnLayoutClick(CCSPlayerController* pPlayer, const char* pszButtonId);
 
     /// Whether the menu opened under this serial is still the one the player
     /// has open -- after an option handler ran, which may have closed it.
-    bool IsOpen(int slot, uint64_t serial);
+    bool IsOpen(int nSlot, uint64_t nSerial);
 
     /// Closes every HUD menu that is open: the plugin is unloading and the
     /// instances' code goes with it.

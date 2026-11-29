@@ -80,9 +80,9 @@ namespace hud
             "yp1", "yp2", "yp3", "yp4", "yp5", "yp6", "yp7", "yp8", "yp9", "yp10",
         };
 
-        int OffsetIndex(int offset)
+        int OffsetIndex(int nOffset)
         {
-            return (std::max)(-kOffsetRange, (std::min)(kOffsetRange, offset)) + kOffsetRange;
+            return (std::max)(-kOffsetRange, (std::min)(kOffsetRange, nOffset)) + kOffsetRange;
         }
 
         constexpr const char* kToastClass[] = { "t-info", "t-success", "t-warning", "t-danger", "t-neutral" };
@@ -129,28 +129,28 @@ namespace hud
             return last;
         }
 
-        float ExpireAt(float seconds)
+        float ExpireAt(float flSeconds)
         {
-            return seconds > 0.0f ? Now() + seconds : -1.0f;
+            return flSeconds > 0.0f ? Now() + flSeconds : -1.0f;
         }
 
-        int SlotOf(CCSPlayerController* player)
+        int SlotOf(CCSPlayerController* pPlayer)
         {
-            if (!player)
+            if (!pPlayer)
                 return -1;
 
-            const int slot = player->GetPlayerSlot().Get();
+            const int slot = pPlayer->GetPlayerSlot().Get();
             return slot >= 0 && slot < HudManager::kMaxPlayers ? slot : -1;
         }
 
-        int BarStep(float progress)
+        int BarStep(float flProgress)
         {
-            return std::clamp(static_cast<int>(std::lround((std::min)(progress, 1.0f) * HudManager::kBarSteps)), 0, HudManager::kBarSteps);
+            return std::clamp(static_cast<int>(std::lround((std::min)(flProgress, 1.0f) * HudManager::kBarSteps)), 0, HudManager::kBarSteps);
         }
 
-        const char* Safe(const char* text)
+        const char* Safe(const char* pszText)
         {
-            return text ? text : "";
+            return pszText ? pszText : "";
         }
     }
 
@@ -163,14 +163,14 @@ namespace hud
 
         m_menu.name = "s2t_menu";
         m_menu.targetName = "s2t_hud_menu";
-        m_menu.onCreated = [](CCSCustomHudLayout* layout)
+        m_menu.onCreated = [](CCSCustomHudLayout* pLayout)
         {
             // Owned by this plugin: the core drops the callback when the
             // plugin unloads, and it goes with the entity otherwise.
-            g_pSource2ModCustomHud->HookCustomHudClick(layout,
-                [](CCSPlayerController* player, CCSCustomHudLayout*, const char* buttonId)
+            g_pSource2ModCustomHud->HookCustomHudClick(pLayout,
+                [](CCSPlayerController* pPlayer, CCSCustomHudLayout*, const char* pszButtonId)
                 {
-                    hudmenu::OnLayoutClick(player, buttonId);
+                    hudmenu::OnLayoutClick(pPlayer, pszButtonId);
                 });
         };
     }
@@ -218,9 +218,9 @@ namespace hud
         return m_menu.handle.Get();
     }
 
-    HudManager::PlayerState* HudManager::StateOf(CCSPlayerController* player)
+    HudManager::PlayerState* HudManager::StateOf(CCSPlayerController* pPlayer)
     {
-        const int slot = SlotOf(player);
+        const int slot = SlotOf(pPlayer);
         return slot < 0 ? nullptr : &m_players[slot];
     }
 
@@ -229,54 +229,54 @@ namespace hud
         state = PlayerState{};
     }
 
-    void HudManager::SetVariant(CCSCustomHudLayout* layout, CCSPlayerController* player, const char* panel,
-                                const char* const* classes, int count, int& current, int wanted)
+    void HudManager::SetVariant(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel,
+                                const char* const* ppszClasses, int nCount, int& nCurrent, int nWanted)
     {
-        if (wanted < 0 || wanted >= count)
-            wanted = 0;
+        if (nWanted < 0 || nWanted >= nCount)
+            nWanted = 0;
 
-        if (current == wanted)
+        if (nCurrent == nWanted)
             return;
 
-        if (current >= 0 && current < count)
-            layout->SetHasClass(panel, classes[current], false, player);
+        if (nCurrent >= 0 && nCurrent < nCount)
+            pLayout->SetHasClass(pszPanel, ppszClasses[nCurrent], false, pPlayer);
         else
         {
             // Nothing is known about this panel for this player -- the slot
             // was reused or the state reset -- so whatever class is still on
             // it from before goes, or two of them would fight in the stylesheet.
-            for (int i = 0; i < count; ++i)
-                if (i != wanted)
-                    layout->SetHasClass(panel, classes[i], false, player);
+            for (int i = 0; i < nCount; ++i)
+                if (i != nWanted)
+                    pLayout->SetHasClass(pszPanel, ppszClasses[i], false, pPlayer);
         }
 
-        layout->SetHasClass(panel, classes[wanted], true, player);
-        current = wanted;
+        pLayout->SetHasClass(pszPanel, ppszClasses[nWanted], true, pPlayer);
+        nCurrent = nWanted;
     }
 
-    void HudManager::Restart(CCSCustomHudLayout* layout, CCSPlayerController* player, const char* panel,
-                             const char* classA, const char* classB, bool& flag)
+    void HudManager::Restart(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel,
+                             const char* pszClassA, const char* pszClassB, bool& bFlag)
     {
         // Turning one class off and on in the same tick sends nothing; two
         // names used alternately do.
-        flag = !flag;
-        layout->SetHasClass(panel, classA, flag, player);
-        layout->SetHasClass(panel, classB, !flag, player);
+        bFlag = !bFlag;
+        pLayout->SetHasClass(pszPanel, pszClassA, bFlag, pPlayer);
+        pLayout->SetHasClass(pszPanel, pszClassB, !bFlag, pPlayer);
     }
 
-    void HudManager::DrawCard(CCSCustomHudLayout* layout, CCSPlayerController* player, const char* panel,
-                              const char* titleLabel, const char* textLabel, Card& card, bool show)
+    void HudManager::DrawCard(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel,
+                              const char* pszTitleLabel, const char* pszTextLabel, Card& card, bool bShow)
     {
-        if (show)
+        if (bShow)
         {
-            layout->SetDialogVariableString(titleLabel, kText, card.title.c_str(), player);
-            layout->SetDialogVariableString(textLabel, kText, card.text.c_str(), player);
+            pLayout->SetDialogVariableString(pszTitleLabel, kText, card.title.c_str(), pPlayer);
+            pLayout->SetDialogVariableString(pszTextLabel, kText, card.text.c_str(), pPlayer);
         }
 
         // Always sent, not only on a change: a client still loading when the
         // class was first set never saw it.
-        layout->SetHasClass(panel, kShow, show, player);
-        card.shown = show;
+        pLayout->SetHasClass(pszPanel, kShow, bShow, pPlayer);
+        card.shown = bShow;
     }
 
     // ---- ICustomhudManager ---------------------------------------------------------
@@ -291,14 +291,14 @@ namespace hud
         return m_text.name.c_str();
     }
 
-    void HudManager::ShowText(CPlayerSlot slot, HudSlot hudSlot, const char* text, float seconds, HudTextStyle style)
+    void HudManager::ShowText(CPlayerSlot slot, HudSlot eHudSlot, const char* pszText, float flSeconds, HudTextStyle style)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
             return;
 
-        const int index = static_cast<int>(hudSlot);
-        if (index < 0 || index >= static_cast<int>(HudSlot::Count) || !text)
+        const int index = static_cast<int>(eHudSlot);
+        if (index < 0 || index >= static_cast<int>(HudSlot::Count) || !pszText)
             return;
 
         PlayerState* state = StateOf(player);
@@ -313,19 +313,19 @@ namespace hud
         SetVariant(layout, player, kSlotPanel[index], kOffXClass, kOffsetClasses, s.offX, OffsetIndex(style.offsetX));
         SetVariant(layout, player, kSlotPanel[index], kOffYClass, kOffsetClasses, s.offY, OffsetIndex(style.offsetY));
 
-        layout->SetDialogVariableString(kSlotLabel[index], kText, text, player);
+        layout->SetDialogVariableString(kSlotLabel[index], kText, pszText, player);
         layout->SetHasClass(kSlotPanel[index], kShow, true, player);
         s.shown = true;
-        s.expire = ExpireAt(seconds);
+        s.expire = ExpireAt(flSeconds);
     }
 
-    void HudManager::HideText(CPlayerSlot slot, HudSlot hudSlot)
+    void HudManager::HideText(CPlayerSlot slot, HudSlot eHudSlot)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
             return;
 
-        const int index = static_cast<int>(hudSlot);
+        const int index = static_cast<int>(eHudSlot);
         if (index < 0 || index >= static_cast<int>(HudSlot::Count))
             return;
 
@@ -344,7 +344,7 @@ namespace hud
             layout->SetHasClass(kSlotPanel[index], kShow, false, player);
     }
 
-    void HudManager::ShowPrompt(CPlayerSlot slot, const char* key, const char* text, float progress)
+    void HudManager::ShowPrompt(CPlayerSlot slot, const char* pszKey, const char* pszText, float flProgress)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -355,12 +355,12 @@ namespace hud
         if (!state || !layout)
             return;
 
-        layout->SetDialogVariableString("hud_prompt_key", kText, Safe(key), player);
-        layout->SetDialogVariableString("hud_prompt_text", kText, Safe(text), player);
+        layout->SetDialogVariableString("hud_prompt_key", kText, Safe(pszKey), player);
+        layout->SetDialogVariableString("hud_prompt_text", kText, Safe(pszText), player);
 
-        if (progress >= 0.0f)
+        if (flProgress >= 0.0f)
         {
-            SetVariant(layout, player, "hud_prompt_bar", kBarClass, kBarSteps + 1, state->barStep, BarStep(progress));
+            SetVariant(layout, player, "hud_prompt_bar", kBarClass, kBarSteps + 1, state->barStep, BarStep(flProgress));
 
             if (!state->bar)
             {
@@ -441,7 +441,7 @@ namespace hud
 
     // ---- ICustomhudManager002 ------------------------------------------------------
 
-    void HudManager::ShowToast(CPlayerSlot slot, HudToastStyle style, const char* title, const char* text, float seconds)
+    void HudManager::ShowToast(CPlayerSlot slot, HudToastStyle eStyle, const char* pszTitle, const char* pszText, float flSeconds)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -473,10 +473,10 @@ namespace hud
         }
 
         Card& top = state->toasts[0];
-        top.title = Safe(title);
-        top.text = Safe(text);
-        top.expire = ExpireAt(seconds);
-        SetVariant(layout, player, kToastPanel[0], kToastClass, static_cast<int>(HudToastStyle::Count), top.variant, static_cast<int>(style));
+        top.title = Safe(pszTitle);
+        top.text = Safe(pszText);
+        top.expire = ExpireAt(flSeconds);
+        SetVariant(layout, player, kToastPanel[0], kToastClass, static_cast<int>(HudToastStyle::Count), top.variant, static_cast<int>(eStyle));
         DrawCard(layout, player, kToastPanel[0], kToastTitle[0], kToastText[0], top, true);
         Restart(layout, player, kToastPanel[0], "in-a", "in-b", state->toastAnim);
     }
@@ -504,7 +504,7 @@ namespace hud
         }
     }
 
-    void HudManager::ShowAnnounce(CPlayerSlot slot, const char* title, const char* subtitle, float seconds, HudColor color)
+    void HudManager::ShowAnnounce(CPlayerSlot slot, const char* pszTitle, const char* pszSubtitle, float flSeconds, HudColor eColor)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -515,14 +515,14 @@ namespace hud
         if (!state || !layout)
             return;
 
-        layout->SetDialogVariableString("hud_announce_title", kText, Safe(title), player);
-        layout->SetDialogVariableString("hud_announce_sub", kText, Safe(subtitle), player);
-        SetVariant(layout, player, "hud_announce", kColorClass, static_cast<int>(HudColor::Count), state->announce.variant, static_cast<int>(color));
+        layout->SetDialogVariableString("hud_announce_title", kText, Safe(pszTitle), player);
+        layout->SetDialogVariableString("hud_announce_sub", kText, Safe(pszSubtitle), player);
+        SetVariant(layout, player, "hud_announce", kColorClass, static_cast<int>(HudColor::Count), state->announce.variant, static_cast<int>(eColor));
         layout->SetHasClass("hud_announce", kShow, true, player);
         Restart(layout, player, "hud_announce", "in-a", "in-b", state->announceAnim);
 
         state->announce.shown = true;
-        state->announce.expire = ExpireAt(seconds);
+        state->announce.expire = ExpireAt(flSeconds);
     }
 
     void HudManager::HideAnnounce(CPlayerSlot slot)
@@ -542,7 +542,7 @@ namespace hud
             layout->SetHasClass("hud_announce", kShow, false, player);
     }
 
-    void HudManager::ShowCountdown(CPlayerSlot slot, const char* text, float seconds, HudColor color)
+    void HudManager::ShowCountdown(CPlayerSlot slot, const char* pszText, float flSeconds, HudColor eColor)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -553,13 +553,13 @@ namespace hud
         if (!state || !layout)
             return;
 
-        layout->SetDialogVariableString("hud_countdown_text", kText, Safe(text), player);
-        SetVariant(layout, player, "hud_countdown", kColorClass, static_cast<int>(HudColor::Count), state->countdown.variant, static_cast<int>(color));
+        layout->SetDialogVariableString("hud_countdown_text", kText, Safe(pszText), player);
+        SetVariant(layout, player, "hud_countdown", kColorClass, static_cast<int>(HudColor::Count), state->countdown.variant, static_cast<int>(eColor));
         layout->SetHasClass("hud_countdown", kShow, true, player);
         Restart(layout, player, "hud_countdown", "pop-a", "pop-b", state->countdownAnim);
 
         state->countdown.shown = true;
-        state->countdown.expire = ExpireAt(seconds);
+        state->countdown.expire = ExpireAt(flSeconds);
     }
 
     void HudManager::HideCountdown(CPlayerSlot slot)
@@ -579,13 +579,13 @@ namespace hud
             layout->SetHasClass("hud_countdown", kShow, false, player);
     }
 
-    void HudManager::ShowStatus(CPlayerSlot slot, int chip, const char* label, const char* value, HudColor color)
+    void HudManager::ShowStatus(CPlayerSlot slot, int nChip, const char* pszLabel, const char* pszValue, HudColor eColor)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
             return;
 
-        if (chip < 0 || chip >= kChips)
+        if (nChip < 0 || nChip >= kChips)
             return;
 
         PlayerState* state = StateOf(player);
@@ -593,11 +593,11 @@ namespace hud
         if (!state || !layout)
             return;
 
-        Timed& c = state->chips[chip];
-        layout->SetDialogVariableString(kChipLabel[chip], kText, Safe(label), player);
-        layout->SetDialogVariableString(kChipValue[chip], kText, Safe(value), player);
-        SetVariant(layout, player, kChipPanel[chip], kColorClass, static_cast<int>(HudColor::Count), c.variant, static_cast<int>(color));
-        layout->SetHasClass(kChipPanel[chip], kShow, true, player);
+        Timed& c = state->chips[nChip];
+        layout->SetDialogVariableString(kChipLabel[nChip], kText, Safe(pszLabel), player);
+        layout->SetDialogVariableString(kChipValue[nChip], kText, Safe(pszValue), player);
+        SetVariant(layout, player, kChipPanel[nChip], kColorClass, static_cast<int>(HudColor::Count), c.variant, static_cast<int>(eColor));
+        layout->SetHasClass(kChipPanel[nChip], kShow, true, player);
         c.shown = true;
 
         if (!state->statusShown)
@@ -607,7 +607,7 @@ namespace hud
         }
     }
 
-    void HudManager::HideStatus(CPlayerSlot slot, int chip)
+    void HudManager::HideStatus(CPlayerSlot slot, int nChip)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -623,7 +623,7 @@ namespace hud
         for (int i = 0; i < kChips; ++i)
         {
             Timed& c = state->chips[i];
-            if (chip >= 0 && i != chip)
+            if (nChip >= 0 && i != nChip)
             {
                 any = any || c.shown;
                 continue;
@@ -642,7 +642,7 @@ namespace hud
         }
     }
 
-    void HudManager::ShowProgress(CPlayerSlot slot, const char* label, const char* value, float progress, HudColor color)
+    void HudManager::ShowProgress(CPlayerSlot slot, const char* pszLabel, const char* pszValue, float flProgress, HudColor eColor)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -653,10 +653,10 @@ namespace hud
         if (!state || !layout)
             return;
 
-        layout->SetDialogVariableString("hud_progress_label", kText, Safe(label), player);
-        layout->SetDialogVariableString("hud_progress_value", kText, Safe(value), player);
-        SetVariant(layout, player, "hud_progress", kColorClass, static_cast<int>(HudColor::Count), state->progress.variant, static_cast<int>(color));
-        SetVariant(layout, player, "hud_progress_bar", kBarClass, kBarSteps + 1, state->progressStep, BarStep((std::max)(progress, 0.0f)));
+        layout->SetDialogVariableString("hud_progress_label", kText, Safe(pszLabel), player);
+        layout->SetDialogVariableString("hud_progress_value", kText, Safe(pszValue), player);
+        SetVariant(layout, player, "hud_progress", kColorClass, static_cast<int>(HudColor::Count), state->progress.variant, static_cast<int>(eColor));
+        SetVariant(layout, player, "hud_progress_bar", kBarClass, kBarSteps + 1, state->progressStep, BarStep((std::max)(flProgress, 0.0f)));
         layout->SetHasClass("hud_progress", kShow, true, player);
         state->progress.shown = true;
     }
@@ -677,7 +677,7 @@ namespace hud
             layout->SetHasClass("hud_progress", kShow, false, player);
     }
 
-    void HudManager::ShowHit(CPlayerSlot slot, int damage, bool headshot, bool kill)
+    void HudManager::ShowHit(CPlayerSlot slot, int nDamage, bool bHeadshot, bool bKill)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -688,26 +688,26 @@ namespace hud
         if (!state || !layout)
             return;
 
-        if (state->hitHeadshot != headshot)
+        if (state->hitHeadshot != bHeadshot)
         {
-            layout->SetHasClass("hud_hitmarker", "headshot", headshot, player);
-            layout->SetHasClass("hud_damage", "headshot", headshot, player);
-            state->hitHeadshot = headshot;
+            layout->SetHasClass("hud_hitmarker", "headshot", bHeadshot, player);
+            layout->SetHasClass("hud_damage", "headshot", bHeadshot, player);
+            state->hitHeadshot = bHeadshot;
         }
-        if (state->hitKill != kill)
+        if (state->hitKill != bKill)
         {
-            layout->SetHasClass("hud_hitmarker", "kill", kill, player);
-            layout->SetHasClass("hud_damage", "kill", kill, player);
-            state->hitKill = kill;
+            layout->SetHasClass("hud_hitmarker", "kill", bKill, player);
+            layout->SetHasClass("hud_damage", "kill", bKill, player);
+            state->hitKill = bKill;
         }
 
         layout->SetHasClass("hud_hitmarker", kShow, true, player);
         Restart(layout, player, "hud_hitmarker", "hit-a", "hit-b", state->hitAnim);
 
-        const bool number = damage > 0;
+        const bool number = nDamage > 0;
         if (number)
         {
-            layout->SetDialogVariableString("hud_damage_text", kText, std::to_string(damage).c_str(), player);
+            layout->SetDialogVariableString("hud_damage_text", kText, std::to_string(nDamage).c_str(), player);
             layout->SetHasClass("hud_damage", kShow, true, player);
             // The same flag: the number and the flash restart together.
             layout->SetHasClass("hud_damage", "dmg-a", state->hitAnim, player);
@@ -723,7 +723,7 @@ namespace hud
         state->hit.expire = Now() + kHitSeconds;
     }
 
-    void HudManager::AddFeed(CPlayerSlot slot, HudToastStyle style, const char* time, const char* text, float seconds)
+    void HudManager::AddFeed(CPlayerSlot slot, HudToastStyle eStyle, const char* pszTime, const char* pszText, float flSeconds)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -752,10 +752,10 @@ namespace hud
         }
 
         Card& top = state->feed[0];
-        top.title = Safe(time);
-        top.text = Safe(text);
-        top.expire = ExpireAt(seconds);
-        SetVariant(layout, player, kFeedPanel[0], kToastClass, static_cast<int>(HudToastStyle::Count), top.variant, static_cast<int>(style));
+        top.title = Safe(pszTime);
+        top.text = Safe(pszText);
+        top.expire = ExpireAt(flSeconds);
+        SetVariant(layout, player, kFeedPanel[0], kToastClass, static_cast<int>(HudToastStyle::Count), top.variant, static_cast<int>(eStyle));
         DrawCard(layout, player, kFeedPanel[0], kFeedTime[0], kFeedText[0], top, true);
 
         if (!state->feedShown)
@@ -795,7 +795,7 @@ namespace hud
         }
     }
 
-    void HudManager::ShowOverlay(CPlayerSlot slot, HudOverlay overlay, const char* text, float seconds)
+    void HudManager::ShowOverlay(CPlayerSlot slot, HudOverlay eOverlay, const char* pszText, float flSeconds)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -806,12 +806,12 @@ namespace hud
         if (!state || !layout)
             return;
 
-        layout->SetDialogVariableString("hud_overlay_text", kText, Safe(text), player);
-        SetVariant(layout, player, "hud_overlay", kOverlayClass, static_cast<int>(HudOverlay::Count), state->overlay.variant, static_cast<int>(overlay));
+        layout->SetDialogVariableString("hud_overlay_text", kText, Safe(pszText), player);
+        SetVariant(layout, player, "hud_overlay", kOverlayClass, static_cast<int>(HudOverlay::Count), state->overlay.variant, static_cast<int>(eOverlay));
         layout->SetHasClass("hud_overlay", kShow, true, player);
 
         state->overlay.shown = true;
-        state->overlay.expire = ExpireAt(seconds);
+        state->overlay.expire = ExpireAt(flSeconds);
     }
 
     void HudManager::HideOverlay(CPlayerSlot slot)
@@ -833,16 +833,16 @@ namespace hud
 
     // ---- ICustomhudManager004 ------------------------------------------------------
 
-    void HudManager::OpenMenu(ISource2ModPlugin* owner, CPlayerSlot slot, HudMenu* menu)
+    void HudManager::OpenMenu(ISource2ModPlugin* pOwner, CPlayerSlot slot, HudMenu* pMenu)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
             return;
 
-        hudmenu::Open(owner, player, menu);
+        hudmenu::Open(pOwner, player, pMenu);
     }
 
-    void HudManager::ShowTimer(CPlayerSlot slot, const char* tag, const char* time, const char* sub, HudColor color)
+    void HudManager::ShowTimer(CPlayerSlot slot, const char* pszTag, const char* pszTime, const char* pszSub, HudColor eColor)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -853,12 +853,12 @@ namespace hud
         if (!state || !layout)
             return;
 
-        layout->SetDialogVariableString("hud_timer_tag", kText, Safe(tag), player);
-        layout->SetDialogVariableString("hud_timer_num", kText, Safe(time), player);
-        layout->SetDialogVariableString("hud_timer_sub", kText, Safe(sub), player);
-        layout->SetHasClass("hud_timer", "has-tag", tag && *tag, player);
-        layout->SetHasClass("hud_timer", "has-sub", sub && *sub, player);
-        SetVariant(layout, player, "hud_timer", kColorClass, static_cast<int>(HudColor::Count), state->timer.variant, static_cast<int>(color));
+        layout->SetDialogVariableString("hud_timer_tag", kText, Safe(pszTag), player);
+        layout->SetDialogVariableString("hud_timer_num", kText, Safe(pszTime), player);
+        layout->SetDialogVariableString("hud_timer_sub", kText, Safe(pszSub), player);
+        layout->SetHasClass("hud_timer", "has-tag", pszTag && *pszTag, player);
+        layout->SetHasClass("hud_timer", "has-sub", pszSub && *pszSub, player);
+        SetVariant(layout, player, "hud_timer", kColorClass, static_cast<int>(HudColor::Count), state->timer.variant, static_cast<int>(eColor));
         layout->SetHasClass("hud_timer", kShow, true, player);
         Restart(layout, player, "hud_timer", "tick-a", "tick-b", state->timerAnim);
 
@@ -883,7 +883,7 @@ namespace hud
             layout->SetHasClass("hud_timer", kShow, false, player);
     }
 
-    void HudManager::ShowCard(CPlayerSlot slot, const char* tag, const char* title, const char* sub, HudColor color)
+    void HudManager::ShowCard(CPlayerSlot slot, const char* pszTag, const char* pszTitle, const char* pszSub, HudColor eColor)
     {
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
         if (!player)
@@ -905,7 +905,7 @@ namespace hud
 
         // Meant to be called every second with the same texts: only what
         // changed goes to the player.
-        const char* texts[3] = { Safe(tag), Safe(title), Safe(sub) };
+        const char* texts[3] = { Safe(pszTag), Safe(pszTitle), Safe(pszSub) };
         static constexpr const char* kCardLabel[3] = { "hud_card_tag", "hud_card_title", "hud_card_sub" };
         for (int i = 0; i < 3; ++i)
         {
@@ -918,7 +918,7 @@ namespace hud
             }
         }
         state->cardKnown = true;
-        SetVariant(layout, player, "hud_card", kColorClass, static_cast<int>(HudColor::Count), state->card.variant, static_cast<int>(color));
+        SetVariant(layout, player, "hud_card", kColorClass, static_cast<int>(HudColor::Count), state->card.variant, static_cast<int>(eColor));
 
         if (!state->card.shown)
             layout->SetHasClass("hud_card", kShow, true, player);
@@ -951,12 +951,12 @@ namespace hud
         const char* Or(const char* s) { return s ? s : ""; }
         bool Has(const char* s) { return s && *s; }
 
-        void Toggle(CCSCustomHudLayout* layout, CCSPlayerController* player, const char* panel, const char* cls, bool on, int& known)
+        void Toggle(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel, const char* pszCls, bool bOn, int& nKnown)
         {
-            if (known == static_cast<int>(on))
+            if (nKnown == static_cast<int>(bOn))
                 return;
-            layout->SetHasClass(panel, cls, on, player);
-            known = on;
+            pLayout->SetHasClass(pszPanel, pszCls, bOn, pPlayer);
+            nKnown = bOn;
         }
 
         constexpr const char* kStatsRowPanel[HudStats::kRows] = {
@@ -1029,12 +1029,12 @@ namespace hud
 
         StatsState& s = state->stats;
         int t = 0;
-        const auto text = [&](const char* id, const char* value)
+        const auto text = [&](const char* pszId, const char* pszValue)
         {
-            const char* v = Or(value);
+            const char* v = Or(pszValue);
             if (!s.textKnown[t] || s.text[t] != v)
             {
-                layout->SetDialogVariableString(id, kText, v, player);
+                layout->SetDialogVariableString(pszId, kText, v, player);
                 s.text[t] = v;
                 s.textKnown[t] = true;
             }
@@ -1119,23 +1119,23 @@ namespace hud
 
         TrackerState& s = state->tracker;
         int t = 0;
-        const auto text = [&](const char* id, const char* value)
+        const auto text = [&](const char* pszId, const char* pszValue)
         {
-            const char* v = value ? value : "";
+            const char* v = pszValue ? pszValue : "";
             if (!s.textKnown[t] || s.text[t] != v)
             {
-                layout->SetDialogVariableString(id, kText, v, player);
+                layout->SetDialogVariableString(pszId, kText, v, player);
                 s.text[t] = v;
                 s.textKnown[t] = true;
             }
             ++t;
         };
-        const auto toggle = [&](const char* panel, const char* cls, bool on, int& known)
+        const auto toggle = [&](const char* pszPanel, const char* pszCls, bool bOn, int& nKnown)
         {
-            if (known == static_cast<int>(on))
+            if (nKnown == static_cast<int>(bOn))
                 return;
-            layout->SetHasClass(panel, cls, on, player);
-            known = on;
+            layout->SetHasClass(pszPanel, pszCls, bOn, player);
+            nKnown = bOn;
         };
         const auto has = [](const char* s) { return s && *s; };
 

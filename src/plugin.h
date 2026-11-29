@@ -69,16 +69,16 @@ class HudPlugin final : public ISource2ModPlugin,
                         public ISource2ModListener
 {
 public:
-    bool Load(ISource2ModAPI* api, char* error, size_t maxlen, bool late) override;
-    bool Unload(char* error, size_t maxlen) override;
+    bool Load(ISource2ModAPI* api, char* pszError, size_t nMaxlen, bool bLate) override;
+    bool Unload(char* pszError, size_t nMaxlen) override;
 
     // ISource2ModListener
-    void* OnSource2ModQuery(const char* iface, int* ret) override;
+    void* OnSource2ModQuery(const char* pszIface, int* pRet) override;
     void OnLevelShutdown() override;
 
     // ISource2ModHooks
-    HookReturn<void> OnGameFrame(GameFrameContext& ctx, bool post);
-    HookReturn<void> OnClientDisconnect(ClientDisconnectContext& ctx, bool post);
+    HookReturn<void> OnGameFrame(GameFrameContext& ctx, bool bPost);
+    HookReturn<void> OnClientDisconnect(ClientDisconnectContext& ctx, bool bPost);
 
     const char* GetAuthor() override;
     const char* GetName() override;

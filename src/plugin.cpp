@@ -43,14 +43,14 @@
 HudPlugin g_Plugin;
 SOURCE2MOD_EXPOSE(g_Plugin);
 
-bool HudPlugin::Load(ISource2ModAPI* api, char* error, size_t maxlen, bool late)
+bool HudPlugin::Load(ISource2ModAPI* api, char* pszError, size_t nMaxlen, bool bLate)
 {
     SOURCE2MOD_SAVEVARS();
 
     if (!g_pSource2ModCustomHud || !g_pSource2ModMenus || !g_pSource2ModEntities || !g_pSource2ModHooks)
     {
-        if (error && maxlen)
-            g_pSource2ModAPI->Format(error, maxlen, "the core is missing an interface this plugin needs (custom HUD, menus, entities, hooks): update Source2Mod");
+        if (pszError && nMaxlen)
+            g_pSource2ModAPI->Format(pszError, nMaxlen, "the core is missing an interface this plugin needs (custom HUD, menus, entities, hooks): update Source2Mod");
         return false;
     }
 
@@ -68,7 +68,7 @@ bool HudPlugin::Load(ISource2ModAPI* api, char* error, size_t maxlen, bool late)
     return true;
 }
 
-bool HudPlugin::Unload(char* error, size_t maxlen)
+bool HudPlugin::Unload(char* pszError, size_t nMaxlen)
 {
     // The instances' code is in this library: nothing of them may stay open.
     hudmenu::CloseAll();
@@ -76,23 +76,23 @@ bool HudPlugin::Unload(char* error, size_t maxlen)
     return true;
 }
 
-void* HudPlugin::OnSource2ModQuery(const char* iface, int* ret)
+void* HudPlugin::OnSource2ModQuery(const char* pszIface, int* pRet)
 {
-    if (!iface)
+    if (!pszIface)
         return nullptr;
 
-    if (!strcmp(iface, CUSTOMHUD_MANAGER_INTERFACE_VERSION))
+    if (!strcmp(pszIface, CUSTOMHUD_MANAGER_INTERFACE_VERSION))
     {
-        if (ret) *ret = SOURCE2MOD_IFACE_OK;
+        if (pRet) *pRet = SOURCE2MOD_IFACE_OK;
         return static_cast<ICustomhudManager*>(&hud::hudManager);
     }
 
-    if (ret) *ret = SOURCE2MOD_IFACE_FAILED;
+    if (pRet) *pRet = SOURCE2MOD_IFACE_FAILED;
 
     return nullptr;
 }
 
-HookReturn<void> HudPlugin::OnGameFrame(GameFrameContext& ctx, bool post)
+HookReturn<void> HudPlugin::OnGameFrame(GameFrameContext& ctx, bool bPost)
 {
     hud::hudManager.Tick();
     return Action::Ignore;
@@ -104,7 +104,7 @@ void HudPlugin::OnLevelShutdown()
     hud::hudManager.Clear();
 }
 
-HookReturn<void> HudPlugin::OnClientDisconnect(ClientDisconnectContext& ctx, bool post)
+HookReturn<void> HudPlugin::OnClientDisconnect(ClientDisconnectContext& ctx, bool bPost)
 {
     hud::hudManager.OnClientDisconnect(ctx.slot);
     return Action::Ignore;

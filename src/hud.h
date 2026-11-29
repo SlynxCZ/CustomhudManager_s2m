@@ -71,35 +71,35 @@ namespace hud
 
         // ICustomhudManager
         bool IsAvailable() override;
-        void ShowText(CPlayerSlot slot, HudSlot hudSlot, const char* text, float seconds, HudTextStyle style) override;
-        void HideText(CPlayerSlot slot, HudSlot hudSlot) override;
-        void ShowPrompt(CPlayerSlot slot, const char* key, const char* text, float progress) override;
+        void ShowText(CPlayerSlot slot, HudSlot eHudSlot, const char* pszText, float flSeconds, HudTextStyle style) override;
+        void HideText(CPlayerSlot slot, HudSlot eHudSlot) override;
+        void ShowPrompt(CPlayerSlot slot, const char* pszKey, const char* pszText, float flProgress) override;
         void HidePrompt(CPlayerSlot slot) override;
         void HideAll(CPlayerSlot slot) override;
         const char* LayoutName() override;
 
         // ICustomhudManager002
-        void ShowToast(CPlayerSlot slot, HudToastStyle style, const char* title, const char* text, float seconds) override;
+        void ShowToast(CPlayerSlot slot, HudToastStyle eStyle, const char* pszTitle, const char* pszText, float flSeconds) override;
         void ClearToasts(CPlayerSlot slot) override;
-        void ShowAnnounce(CPlayerSlot slot, const char* title, const char* subtitle, float seconds, HudColor color) override;
+        void ShowAnnounce(CPlayerSlot slot, const char* pszTitle, const char* pszSubtitle, float flSeconds, HudColor eColor) override;
         void HideAnnounce(CPlayerSlot slot) override;
-        void ShowCountdown(CPlayerSlot slot, const char* text, float seconds, HudColor color) override;
+        void ShowCountdown(CPlayerSlot slot, const char* pszText, float flSeconds, HudColor eColor) override;
         void HideCountdown(CPlayerSlot slot) override;
-        void ShowStatus(CPlayerSlot slot, int chip, const char* label, const char* value, HudColor color) override;
-        void HideStatus(CPlayerSlot slot, int chip) override;
-        void ShowProgress(CPlayerSlot slot, const char* label, const char* value, float progress, HudColor color) override;
+        void ShowStatus(CPlayerSlot slot, int nChip, const char* pszLabel, const char* pszValue, HudColor eColor) override;
+        void HideStatus(CPlayerSlot slot, int nChip) override;
+        void ShowProgress(CPlayerSlot slot, const char* pszLabel, const char* pszValue, float flProgress, HudColor eColor) override;
         void HideProgress(CPlayerSlot slot) override;
-        void ShowHit(CPlayerSlot slot, int damage, bool headshot, bool kill) override;
-        void AddFeed(CPlayerSlot slot, HudToastStyle style, const char* time, const char* text, float seconds) override;
+        void ShowHit(CPlayerSlot slot, int nDamage, bool bHeadshot, bool bKill) override;
+        void AddFeed(CPlayerSlot slot, HudToastStyle eStyle, const char* pszTime, const char* pszText, float flSeconds) override;
         void ClearFeed(CPlayerSlot slot) override;
-        void ShowOverlay(CPlayerSlot slot, HudOverlay overlay, const char* text, float seconds) override;
+        void ShowOverlay(CPlayerSlot slot, HudOverlay eOverlay, const char* pszText, float flSeconds) override;
         void HideOverlay(CPlayerSlot slot) override;
 
         // ICustomhudManager004
-        void OpenMenu(ISource2ModPlugin* owner, CPlayerSlot slot, HudMenu* menu) override;
-        void ShowTimer(CPlayerSlot slot, const char* tag, const char* time, const char* sub, HudColor color) override;
+        void OpenMenu(ISource2ModPlugin* pOwner, CPlayerSlot slot, HudMenu* pMenu) override;
+        void ShowTimer(CPlayerSlot slot, const char* pszTag, const char* pszTime, const char* pszSub, HudColor eColor) override;
         void HideTimer(CPlayerSlot slot) override;
-        void ShowCard(CPlayerSlot slot, const char* tag, const char* title, const char* sub, HudColor color) override;
+        void ShowCard(CPlayerSlot slot, const char* pszTag, const char* pszTitle, const char* pszSub, HudColor eColor) override;
         void HideCard(CPlayerSlot slot) override;
 
         // ICustomhudManager002
@@ -236,21 +236,21 @@ namespace hud
         };
 
         CCSCustomHudLayout* Ensure(OwnedLayout& layout);
-        PlayerState* StateOf(CCSPlayerController* player);
+        PlayerState* StateOf(CCSPlayerController* pPlayer);
         void ResetState(PlayerState& state);
 
         /// Swaps one class of a family (c-*, s-*, t-*, o-*, w*) on a panel:
         /// the old one off, the new one on. `current` remembers which is on.
-        void SetVariant(CCSCustomHudLayout* layout, CCSPlayerController* player, const char* panel,
-                        const char* const* classes, int count, int& current, int wanted);
+        void SetVariant(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel,
+                        const char* const* ppszClasses, int nCount, int& nCurrent, int nWanted);
 
         /// Flips the a/b pair that restarts an entrance animation.
-        void Restart(CCSCustomHudLayout* layout, CCSPlayerController* player, const char* panel,
-                     const char* classA, const char* classB, bool& flag);
+        void Restart(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel,
+                     const char* pszClassA, const char* pszClassB, bool& bFlag);
 
         /// Draws a toast or feed card into its panel from what the state holds.
-        void DrawCard(CCSCustomHudLayout* layout, CCSPlayerController* player, const char* panel,
-                      const char* titleLabel, const char* textLabel, Card& card, bool show);
+        void DrawCard(CCSCustomHudLayout* pLayout, CCSPlayerController* pPlayer, const char* pszPanel,
+                      const char* pszTitleLabel, const char* pszTextLabel, Card& card, bool bShow);
 
         OwnedLayout m_text;
         OwnedLayout m_menu;

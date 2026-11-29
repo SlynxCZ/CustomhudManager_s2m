@@ -86,21 +86,21 @@ namespace hudmenu
             return last;
         }
 
-        void HashIn(size_t& seed, size_t value)
+        void HashIn(size_t& nSeed, size_t nValue)
         {
-            seed ^= value + 0x9e3779b97f4a7c15ULL + (seed << 6) + (seed >> 2);
+            nSeed ^= nValue + 0x9e3779b97f4a7c15ULL + (nSeed << 6) + (nSeed >> 2);
         }
     }
 
-    bool IsOpen(int slot, uint64_t serial)
+    bool IsOpen(int nSlot, uint64_t nSerial)
     {
-        auto it = s_serialBySlot.find(slot);
-        return it != s_serialBySlot.end() && it->second == serial;
+        auto it = s_serialBySlot.find(nSlot);
+        return it != s_serialBySlot.end() && it->second == nSerial;
     }
 
-    HudMenuInstance::HudMenuInstance(CCSPlayerController* player, HudMenu* menu)
-        : IMenuInstance(player, menu), hudMenu_(menu), path_{ { menu, 0 } }, serial_(++s_nextSerial),
-          slot_(player ? player->GetSlot() : -1), openedAt_(Now())
+    HudMenuInstance::HudMenuInstance(CCSPlayerController* pPlayer, HudMenu* pMenu)
+        : IMenuInstance(pPlayer, pMenu), hudMenu_(pMenu), path_{ { pMenu, 0 } }, serial_(++s_nextSerial),
+          slot_(pPlayer ? pPlayer->GetSlot() : -1), openedAt_(Now())
     {
         if (slot_ >= 0)
         {
@@ -377,7 +377,7 @@ namespace hudmenu
             Draw(page);
     }
 
-    void HudMenuInstance::OnKeyPress(CCSPlayerController* p, int key)
+    void HudMenuInstance::OnKeyPress(CCSPlayerController* p, int nKey)
     {
         if (p != player_) return;
         if (!menu_) return;
@@ -392,7 +392,7 @@ namespace hudmenu
         Level& level = path_.back();
 
         // 7 = Back, 8 = Next, 9 = Close, as the center HTML menu.
-        if (key == 7 && page.back)
+        if (nKey == 7 && page.back)
         {
             if (level.page > 0)
                 level.page--;
@@ -401,24 +401,24 @@ namespace hudmenu
             Display();
             return;
         }
-        if (key == 8 && page.next)
+        if (nKey == 8 && page.next)
         {
             level.page++;
             Display();
             return;
         }
-        if (key == 9 && page.close)
+        if (nKey == 9 && page.close)
         {
             End(MenuEndReason::Exit);
             return;
         }
-        if (key < 1 || key > kRows) return;
+        if (nKey < 1 || nKey > kRows) return;
 
         // The key-th numbered row of the page: only what Build() showed.
         const Row* row = nullptr;
         for (const Row& r : page.rows)
         {
-            if (r.key == key)
+            if (r.key == nKey)
             {
                 row = &r;
                 break;
@@ -490,9 +490,9 @@ namespace hudmenu
         Display();
     }
 
-    void HudMenuInstance::End(MenuEndReason reason)
+    void HudMenuInstance::End(MenuEndReason eReason)
     {
-        endReason_ = reason;
+        endReason_ = eReason;
         // CloseActiveMenu calls OnEnd and destroys this instance; the
         // destructor hides it.
         g_pSource2ModMenus->CloseActiveMenu(player_);
@@ -503,30 +503,30 @@ namespace hudmenu
         End(MenuEndReason::Closed);
     }
 
-    void HudMenuInstance::OnEnd(MenuEndReason reason)
+    void HudMenuInstance::OnEnd(MenuEndReason eReason)
     {
         // The core reports what it knows (Closed for CloseActiveMenu); a menu
         // that ended itself knows better.
-        if (reason == MenuEndReason::Closed)
-            reason = endReason_;
-        hudMenu_->OnMenuEnd(player_, reason);
+        if (eReason == MenuEndReason::Closed)
+            eReason = endReason_;
+        hudMenu_->OnMenuEnd(player_, eReason);
     }
 
-    void HudMenuInstance::OnClick(const char* buttonId)
+    void HudMenuInstance::OnClick(const char* pszButtonId)
     {
-        if (!buttonId || !player_) return;
+        if (!pszButtonId || !player_) return;
 
         int key = 0;
-        if (!strncmp(buttonId, "menu_row_", 9))
+        if (!strncmp(pszButtonId, "menu_row_", 9))
         {
-            const int row = atoi(buttonId + 9);
+            const int row = atoi(pszButtonId + 9);
             key = row >= 0 && row < kRows ? rowKeys_[row] : 0;
         }
-        else if (!strcmp(buttonId, "menu_prev"))
+        else if (!strcmp(pszButtonId, "menu_prev"))
             key = 7;
-        else if (!strcmp(buttonId, "menu_next"))
+        else if (!strcmp(pszButtonId, "menu_next"))
             key = 8;
-        else if (!strcmp(buttonId, "menu_close"))
+        else if (!strcmp(pszButtonId, "menu_close"))
             key = 9;
 
         if (key < 1 || key > 9)
@@ -537,30 +537,30 @@ namespace hudmenu
 
     // ---- free functions --------------------------------------------------------
 
-    void Open(ISource2ModPlugin* owner, CCSPlayerController* player, HudMenu* menu)
+    void Open(ISource2ModPlugin* pOwner, CCSPlayerController* pPlayer, HudMenu* pMenu)
     {
-        if (!player || !menu || !g_pSource2ModMenus || s_closingAll) return;
+        if (!pPlayer || !pMenu || !g_pSource2ModMenus || s_closingAll) return;
 
         // The core takes the instance: it destroys it (Destroy(), so in this
         // library) when the menu closes, is replaced, the player leaves or
         // `owner` unloads.
-        g_pSource2ModMenus->OpenMenuFor(owner, player, new HudMenuInstance(player, menu));
+        g_pSource2ModMenus->OpenMenuFor(pOwner, pPlayer, new HudMenuInstance(pPlayer, pMenu));
     }
 
-    void OnLayoutClick(CCSPlayerController* player, const char* buttonId)
+    void OnLayoutClick(CCSPlayerController* pPlayer, const char* pszButtonId)
     {
-        if (!player) return;
+        if (!pPlayer) return;
 
-        auto it = s_bySlot.find(player->GetSlot());
+        auto it = s_bySlot.find(pPlayer->GetSlot());
         if (it == s_bySlot.end() || !it->second)
             return;
 
         // Only the menu the core still holds: an instance in the map but no
         // longer active is on its way out.
-        if (g_pSource2ModMenus->GetActiveMenu(player) != it->second)
+        if (g_pSource2ModMenus->GetActiveMenu(pPlayer) != it->second)
             return;
 
-        it->second->OnClick(buttonId);
+        it->second->OnClick(pszButtonId);
     }
 
     void CloseAll()
